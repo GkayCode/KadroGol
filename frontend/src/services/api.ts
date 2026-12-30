@@ -73,7 +73,8 @@ export const authService = {
     await api.put('/admin/me/password', { currentPassword, newPassword });
   },
   async login(email: string, password: string) { return (await api.post<{ accessToken: string; expiresAt: string; user: SessionUser }>('/auth/login', { email, password })).data; },
-  async register(data: { firstName: string; lastName: string; email: string; password: string; role: 'Player' | 'Manager'; city?: string; district?: string }) { return (await api.post('/auth/register', data)).data; },
+  async sendCode(email: string) { await api.post('/auth/verification-code', { email }); },
+  async register(data: { verificationCode: string; firstName: string; lastName: string; email: string; password: string; role: 'Player' | 'Manager'; city?: string; district?: string }) { return (await api.post('/auth/register', data)).data; },
 };
 export const matchService = {
   async search(params: { city?: string; district?: string; allTurkey?: boolean; date?: string; position?: string } = {}) { return (await api.get<MatchSummary[]>('/matches', { params })).data; },

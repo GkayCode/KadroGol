@@ -53,7 +53,7 @@ function message(error: unknown) {
     if (!error.response) return 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.';
     const { status, data } = error.response;
     if (status === 401) return 'E-posta adresi veya şifre hatalı.';
-    if (status === 429 || status === 503) return 'Çok fazla deneme yapıldı. Bir dakika sonra tekrar deneyin.';
+    if (status === 429) return 'Çok fazla deneme yapıldı. Bir dakika sonra tekrar deneyin.';
     if (data?.message) return data.message;
     if (data?.errors) return Object.values(data.errors).flat().join(' ');
   }
@@ -68,11 +68,30 @@ export function Account({ signup = false }: { signup?: boolean }) {
   const [manager, setManager] = useState(params.get('tur') === 'isletme');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [recipient, setRecipient] = useState('');
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!seconds) return;
+    const timer = window.setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [seconds]);
+
+  async function sendCode(email: string) {
+    setError('');
+    setBusy(true);
+    try {
+      await authService.sendCode(email);
+      setRecipient(email);
+      setSeconds(60);
+    } catch (reason) { setError(message(reason)); }
+    finally { setBusy(false); }
+  }
+
   const [passwordChanged] = useState(() => !signup && sessionStorage.getItem('kadrogol.passwordChanged') === '1');
   useEffect(() => {
     if (passwordChanged) sessionStorage.removeItem('kadrogol.passwordChanged');
   }, [passwordChanged]);
-  const title = signup ? 'Kayıt Ol' : 'Giriş Yap';
+  const title = recipient ? 'E-postanı doğrula' : signup ? 'Kayıt Ol' : 'Giriş Yap';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,7 +106,8 @@ export function Account({ signup = false }: { signup?: boolean }) {
         const firstName = field('firstName').trim(), lastName = field('lastName').trim();
         if (!firstName || !lastName) return setError('Adınızı ve soyadınızı girin.');
         if (password !== field('confirm')) return setError('Şifreler eşleşmiyor.');
-        await authService.register({ firstName, lastName, email, password, role: manager ? 'Manager' : 'Player',
+        if (!recipient || recipient !== email) return await sendCode(email);
+        await authService.register({ verificationCode: field('verificationCode'), firstName, lastName, email, password, role: manager ? 'Manager' : 'Player',
           city: field('city') || undefined, district: field('district') || undefined });
         navigate('/giris', { replace: true, state: { registered: true } });
       } else await login(email, password, values.has('remember'));
@@ -101,6 +121,7 @@ export function Account({ signup = false }: { signup?: boolean }) {
       {passwordChanged && <p role="status">Şifren değiştirildi. Yeni şifrenle giriş yapabilirsin.</p>}
       {!signup && location.state?.registered && <p role="status">Kayıt başarılı. Şimdi giriş yapabilirsin.</p>}
       <form onSubmit={submit}>
+        <div style={{ display: recipient ? 'none' : 'contents' }}>
         {signup && <>
           <div className="types" role="group" aria-label="Hesap türü">
             <button type="button" aria-pressed={!manager} onClick={() => setManager(false)}>Oyuncu</button>
@@ -113,8 +134,22 @@ export function Account({ signup = false }: { signup?: boolean }) {
         <label>E-posta adresi<input name="email" type="email" autoComplete="email" placeholder="ornek@eposta.com" required /></label>
         <PasswordField signup={signup} />
         {signup ? <PasswordField signup confirm /> : <label className="remember"><input type="checkbox" name="remember" /> Beni hatırla</label>}
+        </div>
+        {recipient && <>
+          <p role="status" style={{ overflowWrap: 'anywhere' }}>{recipient} adresine gönderilen 6 haneli kodu gir. Kod 10 dakika geçerli.</p>
+          <label>Doğrulama kodu<input autoFocus name="verificationCode" inputMode="numeric" autoComplete="one-time-code"
+            pattern="[0-9]{6}" maxLength={6} placeholder="000000" required /></label>
+          <div className="verification-actions">
+            <button type="button" disabled={busy || seconds > 0} onClick={event => {
+              const field = event.currentTarget.form?.elements.namedItem('verificationCode');
+              if (field instanceof HTMLInputElement) { field.value = ''; field.focus(); }
+              void sendCode(recipient);
+            }}>Tekrar gönder{seconds > 0 && ' (' + seconds + ' sn)'}</button>
+            <button type="button" disabled={busy} onClick={() => { setRecipient(''); setError(''); }}>E-postayı değiştir</button>
+          </div>
+        </>}
         {error && <div role="alert">{error}</div>}
-        <button className="cta" disabled={busy}>{busy ? 'Lütfen bekleyin…' : title} <i className="pi pi-arrow-right" /></button>
+        <button className="cta" disabled={busy}>{busy ? 'Lütfen bekleyin…' : recipient ? 'Doğrula ve kaydol' : title} <i className="pi pi-arrow-right" /></button>
       </form>
       <p>{signup ? 'Zaten hesabın var mı?' : 'Henüz hesabın yok mu?'} <Link to={signup ? '/giris' : '/kayit'}>{signup ? 'Giriş Yap' : 'Kayıt Ol'}</Link></p>
     </div>

@@ -133,3 +133,6 @@
   .kg header img {display:none}
   .kg .hero a {padding:0 9px;font-size:13px}
 }
+.kg .verification-actions { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap }
+.kg .verification-actions button { color:var(--deep); background:none; border:0; padding:8px 0; font:inherit; cursor:pointer }
+.kg .verification-actions button:disabled { color:#59675f; cursor:default }

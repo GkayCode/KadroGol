@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using KadroGol.Api;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 public static class ApiHost
 {
@@ -22,6 +23,10 @@ public static class ApiHost
         builder.Services.AddScoped<ITokenIssuer, TokenIssuer>();
         builder.Services.AddScoped<AdminService>();
         builder.Services.AddScoped<AuthService>();
+        builder.Services.AddMemoryCache();
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton<IRegistrationCodes, RegistrationCodes>();
+        builder.Services.TryAddSingleton<IVerificationMail, VerificationMail>();
         builder.Services.AddScoped<ManagerService>();
         builder.Services.AddScoped<MatchesService>();
         builder.Services.AddScoped<MeService>();
@@ -60,6 +65,13 @@ public static class ApiHost
         builder.Services.AddRateLimiter(o => o.AddPolicy("password-change", context =>
             RateLimitPartition.GetFixedWindowLimiter(context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })));
+        builder.Services.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            o.AddPolicy("verification", context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 6, Window = TimeSpan.FromMinutes(1) }));
+        });
         builder.Services.AddRateLimiter(o => o.AddFixedWindowLimiter("auth", options => { options.PermitLimit = 10; options.Window = TimeSpan.FromMinutes(1); options.QueueLimit = 0; options.AutoReplenishment = true; }));
         builder.Services.AddAutoMapper(cfg => {
             cfg.LicenseKey = builder.Configuration["AutoMapper:LicenseKey"];

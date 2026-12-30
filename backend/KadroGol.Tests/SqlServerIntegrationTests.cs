@@ -110,9 +110,10 @@ public sealed class SqlServerIntegrationTests
     {
         var client = factory.CreateClient();
         var suffix = Guid.NewGuid().ToString("N");
+        var verificationCode = await TestMailbox.RequestAsync(client, factory.Services, $"{suffix}@example.test");
         using var registration = await client.PostAsJsonAsync("/api/auth/register", new
         {
-            firstName = "SQL", lastName = "Test", email = $"{suffix}@example.test",
+            verificationCode, firstName = "SQL", lastName = "Test", email = $"{suffix}@example.test",
             password = "test-only-password-2026", role, city = "Kocaeli", district = "İzmit"
         });
         registration.EnsureSuccessStatusCode();

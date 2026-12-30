@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace KadroGol.Api;
 
-public sealed class AuthService(AppDbContext db, LocationCatalog locations, IPasswordHasher<User> hasher, ITokenIssuer tokens)
+public sealed class AuthService(AppDbContext db, LocationCatalog locations, IPasswordHasher<User> hasher, ITokenIssuer tokens, IRegistrationCodes codes)
 {
     private static bool ValidEmail(string email) => new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email);
 
@@ -21,6 +21,7 @@ public sealed class AuthService(AppDbContext db, LocationCatalog locations, IPas
             district = resolvedDistrict;
         }
         var email = input.Email.Trim().ToLowerInvariant();
+        if (!codes.Consume(email, input.VerificationCode)) return ServiceResult.BadRequest("Kod hatalı, süresi dolmuş veya deneme hakkı tükenmiş. Yeni bir kod isteyebilirsin.");
         if (await db.Users.AnyAsync(x => x.Email == email)) return ServiceResult.Conflict("Bu e-posta zaten kayıtlı.");
         var user = new User { FirstName = input.FirstName.Trim(), LastName = input.LastName.Trim(), Email = email, PasswordHash = "pending", Role = input.Role == UserRole.Manager ? UserRole.Manager : UserRole.Player };
         user.PasswordHash = hasher.HashPassword(user, input.Password);

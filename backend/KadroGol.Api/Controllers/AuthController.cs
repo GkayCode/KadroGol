@@ -3,9 +3,31 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
+public sealed record SendCodeDto(string Email);
+
 [ApiController]
-public sealed class AuthController(AuthService service) : ControllerBase
+public sealed class AuthController(AuthService service, IRegistrationCodes codes) : ControllerBase
 {
+    [HttpPost("/api/auth/verification-code")]
+    [AllowAnonymous][EnableRateLimiting("verification")]
+    public async Task<IResult> SendCode(SendCodeDto input, CancellationToken cancellationToken)
+    {
+        var email = input.Email.Trim().ToLowerInvariant();
+        if (email.Length > 254 || !System.Net.Mail.MailAddress.TryCreate(email, out var address)
+            || address.Address != email || !address.Host.Contains('.') || email.Any(char.IsControl))
+            return Results.BadRequest(new { message = "Geçerli bir e-posta adresi girin." });
+        try
+        {
+            return await codes.SendAsync(email, cancellationToken)
+                ? Results.NoContent()
+                : Results.Json(new { message = "Yeni kod için bir dakika bekleyin." }, statusCode: 429);
+        }
+        catch (MailDeliveryException)
+        {
+            return Results.Json(new { message = "Doğrulama e-postası gönderilemedi. Lütfen daha sonra tekrar deneyin." }, statusCode: 503);
+        }
+    }
+
     [HttpPost("/api/auth/register")]
     [AllowAnonymous][EnableRateLimiting("auth")]
     public async Task<IResult> PostAuthRegister(RegisterDto input)

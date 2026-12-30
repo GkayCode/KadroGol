@@ -91,6 +91,30 @@ npm install
 npm run dev
 ```
 
+### Kayıt e-postası
+
+Oyuncu ve işletme kayıtlarında önce `POST /api/auth/verification-code` adresine
+`{"email":"oyuncu@example.com"}` gönderin. Başarılı yanıt 204 döner.
+`POST /api/auth/register` gövdesine aynı e-posta adresi ve altı rakamlı
+`verificationCode` metnini ekleyin. Hesap ancak doğrulama sonrası oluşturulur.
+Mevcut hesapların girişi değişmez.
+
+Kod 10 dakika içinde bir kez kullanılabilir. Beş hatalı denemede geçersiz olur.
+Aynı adres için 60 saniye sonra yeni kod istenebilir. Kodlar API belleğindedir.
+API yeniden başlatılırsa yeni kod gerekir. Birden fazla API örneğine geçmeden
+önce kodları ve deneme sayaçlarını atomik işlem destekleyen ortak depoya taşıyın.
+
+Canlı ortamda sunucunun gizli ayarlarında `Mail__Host`, `Mail__Port` (varsayılan 587),
+`Mail__Username`, `Mail__Password` ve `Mail__From` değerlerini tanımlayın.
+SMTP sunucusu STARTTLS ve kullanıcı adı/parola ile gönderimi desteklemelidir.
+Ayarlar eksikse veya gönderim başarısız olursa API 503 döner.
+
+SMTP olmadan yerel deneme için proje kökünde
+`dotnet user-secrets set Mail:LocalOutbox true --project backend/KadroGol.Api`
+çalıştırın. Yalnızca Development ortamında ve SMTP sunucusu tanımlı değilken
+mesajlar Windows'ta `%LOCALAPPDATA%\KadroGol\Mail` klasörüne .eml olarak yazılır.
+Bu klasör doğrulama kodlarını içerir. Dosyaları paylaşmayın ve testten sonra temizleyin.
+
 Kayıt endpoint’i `Player` ve `Manager` hesabı oluşturur; `Admin` rolü herkese açık kayıttan verilemez. Yerel geliştirmede isteğe bağlı admin hesabı için `SeedAdmin:Email` ve en az 10 karakterli `SeedAdmin:Password` değerlerini user-secrets’e ekleyin. Yalnızca `Development` ortamında ve değerler açıkça verilmişse parola hash’lenerek seed edilir. Üretimde varsayılan yönetici/parola oluşturulmaz.
 
 ```powershell
@@ -114,7 +138,7 @@ dotnet user-secrets set "SeedAdmin:Password" "<en-az-10-karakterli-geliştirme-p
 
 ## Endpoint grupları
 
-- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/me`, `PUT /api/me/profile`
+- `POST /api/auth/verification-code`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/me`, `PUT /api/me/profile`
 - `GET /api/matches`, `GET /api/matches/{id}`, `POST /api/matches`
 - `POST /api/matches/{id}/requests`, kurucu için istek listeleme ve karar endpoint’i
 - Kurucu için `GET /api/me/matches` ve `POST /api/matches/{id}/status` (`Completed` veya `Cancelled`)

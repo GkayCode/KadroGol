@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   const apiOrigin = process.env.E2E_API_ORIGIN;
@@ -101,8 +101,18 @@ test('tanıtım ve üyelik ekranları farklı genişliklere sığar', async ({ p
   }
 });
 
+async function confirmEmail(page: Page, email: string) {
+  const code = page.getByLabel('Doğrulama kodu');
+  await expect(code).toBeVisible();
+  await expect(page.getByRole('button', { name: /Tekrar gönder/ })).toBeDisabled();
+  const response = await page.request.get('http://127.0.0.1:5189/test/mail', { params: { email } });
+  expect(response.ok()).toBeTruthy();
+  await code.fill(await response.text());
+  await page.getByRole('button', { name: 'Doğrula ve kaydol' }).click();
+}
+
 test('oyuncu kaydı şifreleri doğrular ve girişe döner', async ({ page }) => {
-  test.skip(!process.env.E2E_REGISTER_EMAIL, 'Yeni kayıt için test adresi gerekli.');
+  test.skip(process.env.KG_ISOLATED_TEST_HOST !== '1' || !process.env.E2E_REGISTER_EMAIL, 'Yeni kayıt için test adresi gerekli.');
   await page.goto('/kayit');
   await page.locator('[name=firstName]').fill('Deniz');
   await page.locator('[name=lastName]').fill('Kaya');
@@ -114,13 +124,14 @@ test('oyuncu kaydı şifreleri doğrular ve girişe döner', async ({ page }) =>
   await expect(page.getByRole('alert')).toContainText('eşleşmiyor');
   await page.locator('#confirm').fill('TestOnly_12345');
   await submit.click();
+  await confirmEmail(page, process.env.E2E_REGISTER_EMAIL!);
   await expect(page).toHaveURL('/giris');
   await expect(page.getByRole('status')).toContainText('Kayıt başarılı');
 });
 
 test('işletme hesabıyla kayıt olup panele girer', async ({ page }) => {
   const email = process.env.E2E_REGISTER_MANAGER_EMAIL;
-  test.skip(!email, 'Yeni işletme kaydı için test adresi gerekli.');
+  test.skip(process.env.KG_ISOLATED_TEST_HOST !== '1' || !email, 'Yeni işletme kaydı için test adresi gerekli.');
   await page.goto('/kayit');
   await page.getByRole('button', {name:'Halı saha işletmesi'}).click();
   await expect(page.locator('[name=city]')).toHaveCount(0);
@@ -130,6 +141,7 @@ test('işletme hesabıyla kayıt olup panele girer', async ({ page }) => {
   await page.locator('#password').fill('TestOnly_12345');
   await page.locator('#confirm').fill('TestOnly_12345');
   await page.getByRole('button', {name:'Kayıt Ol'}).click();
+  await confirmEmail(page, email!);
   await expect(page).toHaveURL('/giris');
   await signIn(page, email!, 'TestOnly_12345');
   await expect(page).toHaveURL('/isletme');

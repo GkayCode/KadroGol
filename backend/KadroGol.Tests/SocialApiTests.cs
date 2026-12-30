@@ -192,9 +192,10 @@ public sealed class SocialApiTests
     {
         var client = factory.CreateClient();
         var suffix = Guid.NewGuid().ToString("N");
+        var verificationCode = await TestMailbox.RequestAsync(client, factory.Services, $"{suffix}@example.test");
         using var registration = await client.PostAsJsonAsync("/api/auth/register", new
         {
-            firstName = "Test", lastName = "Oyuncu", email = $"{suffix}@example.test",
+            verificationCode, firstName = "Test", lastName = "Oyuncu", email = $"{suffix}@example.test",
             password = "test-only-password-2026", role, city, district
         });
         registration.EnsureSuccessStatusCode();

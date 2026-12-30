@@ -14,7 +14,11 @@ builder.Services.AddDbContext<AppDbContext>(options => options
     .UseInMemoryDatabase("BrowserTests")
     .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning)));
 
+var mailbox = new BrowserMailbox();
+builder.Services.AddSingleton<IVerificationMail>(mailbox);
 var app = await ApiHost.BuildAsync(builder);
+app.MapGet("/test/mail", (string email) => mailbox.Messages.TryGetValue(email, out var code)
+    ? Results.Text(code) : Results.NotFound());
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -37,3 +41,13 @@ await app.RunAsync();
 
 static string Required(string key) =>
     Environment.GetEnvironmentVariable(key) ?? throw new InvalidOperationException($"Eksik test değişkeni {key}");
+
+internal sealed class BrowserMailbox : IVerificationMail
+{
+    public System.Collections.Concurrent.ConcurrentDictionary<string, string> Messages { get; } = new();
+    public Task SendAsync(string email, string code, CancellationToken cancellationToken)
+    {
+        Messages[email] = code;
+        return Task.CompletedTask;
+    }
+}

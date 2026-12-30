@@ -6,12 +6,18 @@ using Microsoft.AspNetCore.RateLimiting;
 public sealed record SendCodeDto(string Email);
 
 [ApiController]
-public sealed class AuthController(AuthService service, IRegistrationCodes codes) : ControllerBase
+public sealed class AuthController(AuthService service, IRegistrationCodes codes, RegistrationOptions registration) : ControllerBase
 {
+    [HttpGet("/api/auth/registration-options")]
+    [AllowAnonymous]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public RegistrationOptions GetRegistrationOptions() => registration;
+
     [HttpPost("/api/auth/verification-code")]
     [AllowAnonymous][EnableRateLimiting("verification")]
     public async Task<IResult> SendCode(SendCodeDto input, CancellationToken cancellationToken)
     {
+        if (!registration.RequireVerification) return Results.NotFound();
         var email = input.Email.Trim().ToLowerInvariant();
         if (email.Length > 254 || !System.Net.Mail.MailAddress.TryCreate(email, out var address)
             || address.Address != email || !address.Host.Contains('.') || email.Any(char.IsControl))

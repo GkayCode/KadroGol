@@ -54,6 +54,26 @@ public sealed class RegistrationCodeTests
         Assert.False(codes.Consume(email, mail.Code));
     }
 
+    [Theory]
+    [InlineData("Player")]
+    [InlineData("Manager")]
+    public async Task DisabledVerificationAllowsDirectRegistrationWithoutMail(string role)
+    {
+        await using var factory = new ApiTestFactory();
+        await using var host = factory.WithWebHostBuilder(builder => builder.UseSetting("Mail:RequireVerification", "false"));
+        using var client = host.CreateClient();
+        var options = await client.GetFromJsonAsync<RegistrationOptions>("/api/auth/registration-options");
+        Assert.False(options!.RequireVerification);
+        const string email = "signup@example.test";
+        using var send = await client.PostAsJsonAsync("/api/auth/verification-code", new { email });
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, send.StatusCode);
+        using var result = await client.PostAsJsonAsync("/api/auth/register", new {
+            firstName = "Test", lastName = "User", email, password = "only-for-test", role
+        });
+        Assert.Equal(System.Net.HttpStatusCode.Created, result.StatusCode);
+        Assert.Empty(Assert.IsType<TestMailbox>(host.Services.GetRequiredService<IVerificationMail>()).Code);
+    }
+
     [Fact]
     public async Task RegistrationRequiresAnIssuedCode()
     {

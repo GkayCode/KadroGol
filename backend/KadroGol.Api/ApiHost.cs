@@ -25,6 +25,8 @@ public static class ApiHost
         builder.Services.AddScoped<AuthService>();
         builder.Services.AddMemoryCache();
         builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton(sp => new RegistrationOptions(
+            sp.GetRequiredService<IConfiguration>().GetValue("Mail:RequireVerification", true)));
         builder.Services.AddSingleton<IRegistrationCodes, RegistrationCodes>();
         builder.Services.TryAddSingleton<IVerificationMail, VerificationMail>();
         builder.Services.AddScoped<ManagerService>();

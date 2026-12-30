@@ -93,7 +93,12 @@ npm run dev
 
 ### Kayıt e-postası
 
-Oyuncu ve işletme kayıtlarında önce `POST /api/auth/verification-code` adresine
+Yerel geliştirmede doğrulama kapalıdır. Oyuncular ve işletmeler doğrudan kayıt olur.
+Yeniden açmak için `backend/KadroGol.Api/appsettings.Development.json` dosyasında
+`Mail:RequireVerification` değerini `true` yapıp API’yi yeniden başlatın.
+Ayar belirtilmediğinde doğrulama açıktır. Arayüz bu ayarı `GET /api/auth/registration-options` ile okur.
+
+Doğrulama açıkken oyuncu ve işletme kayıtlarında önce `POST /api/auth/verification-code` adresine
 `{"email":"oyuncu@example.com"}` gönderin. Başarılı yanıt 204 döner.
 `POST /api/auth/register` gövdesine aynı e-posta adresi ve altı rakamlı
 `verificationCode` metnini ekleyin. Hesap ancak doğrulama sonrası oluşturulur.

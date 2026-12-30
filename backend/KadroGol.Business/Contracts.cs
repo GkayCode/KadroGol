@@ -1,6 +1,7 @@
 namespace KadroGol.Api;
 
-public sealed record RegisterDto(string VerificationCode, string FirstName, string LastName, string Email, string Password, UserRole Role = UserRole.Player, string? City = null, string? District = null);
+public sealed record RegistrationOptions(bool RequireVerification);
+public sealed record RegisterDto(string FirstName, string LastName, string Email, string Password, UserRole Role = UserRole.Player, string? City = null, string? District = null, string? VerificationCode = null);
 public sealed record LoginDto(string Email, string Password);
 public sealed record ProfileDto(string? AvatarUrl, string? Bio, int GoalkeeperStar, int DefenderStar, int MidfielderStar, int ForwardStar, bool AllowEmailSharing = false, string? City = null, string? District = null, bool? ShowInCommunity = null);
 public sealed record PitchDto(string Name, string City, string District, string Address, decimal PricePerHour, bool HasParking, bool HasShower);

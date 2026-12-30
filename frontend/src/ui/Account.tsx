@@ -106,8 +106,10 @@ export function Account({ signup = false }: { signup?: boolean }) {
         const firstName = field('firstName').trim(), lastName = field('lastName').trim();
         if (!firstName || !lastName) return setError('Adınızı ve soyadınızı girin.');
         if (password !== field('confirm')) return setError('Şifreler eşleşmiyor.');
-        if (!recipient || recipient !== email) return await sendCode(email);
-        await authService.register({ verificationCode: field('verificationCode'), firstName, lastName, email, password, role: manager ? 'Manager' : 'Player',
+        if ((!recipient || recipient !== email) && (await authService.registrationOptions()).requireVerification) {
+          return await sendCode(email);
+        }
+        await authService.register({ verificationCode: field('verificationCode') || undefined, firstName, lastName, email, password, role: manager ? 'Manager' : 'Player',
           city: field('city') || undefined, district: field('district') || undefined });
         navigate('/giris', { replace: true, state: { registered: true } });
       } else await login(email, password, values.has('remember'));

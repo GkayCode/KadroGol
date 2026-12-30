@@ -39,7 +39,7 @@ async function signIn(page: import('@playwright/test').Page, email: string, pass
   if (email === managerEmail) await page.getByLabel('Beni hatırla').check();
   await page.getByRole('button', { name: 'Giriş Yap' }).click();
   await expect(page).not.toHaveURL('/giris');
-  expect(await page.evaluate(() => Boolean(localStorage.getItem('kadrotamam.token')))).toBe(email === managerEmail);
+  expect(await page.evaluate(() => Boolean(localStorage.getItem('kadrogol.token')))).toBe(email === managerEmail);
 }
 
 test('oyuncu giriş yapar, topluluk akışını açar ve yönetici sayfasına erişemez', async ({ page }) => {
@@ -133,4 +133,29 @@ test('işletme hesabıyla kayıt olup panele girer', async ({ page }) => {
   await expect(page).toHaveURL('/giris');
   await signIn(page, email!, 'TestOnly_12345');
   await expect(page).toHaveURL('/isletme');
+});
+
+test('admin kendi şifresini değiştirir ve yeni şifreyle giriş yapar', async ({ page }) => {
+  test.skip(process.env.KG_ISOLATED_TEST_HOST !== '1' || process.env.E2E_API_ORIGIN !== undefined ||
+    process.env.VITE_API_URL !== 'http://127.0.0.1:5189/api', 'Yalnızca geçici test hesabında çalışır.');
+  const next = 'YeniTest_' + Date.now();
+  await signIn(page, adminEmail!, adminPassword!);
+  await page.getByRole('link', { name: 'Şifremi değiştir' }).click();
+  const current = page.getByLabel('Mevcut şifre', { exact: true });
+  await current.fill('YanlisTest_123');
+  await page.getByLabel('Yeni şifre', { exact: true }).fill(next);
+  const confirm = page.getByLabel('Yeni şifre tekrarı', { exact: true });
+  await confirm.fill(next + 'x');
+  const save = page.getByRole('button', { name: 'Şifreyi değiştir' });
+  await save.click();
+  await expect(page.getByRole('alert')).toContainText('eşleşmiyor');
+  await confirm.fill(next);
+  await save.click();
+  await expect(page.getByRole('alert')).toContainText('Mevcut şifre hatalı');
+  await current.fill(adminPassword!);
+  await save.click();
+  await expect(page).toHaveURL('/giris');
+  await expect(page.getByRole('status')).toContainText('Şifren değiştirildi');
+  await signIn(page, adminEmail!, next);
+  await expect(page).toHaveURL('/admin');
 });

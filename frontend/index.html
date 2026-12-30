@@ -1,2 +1,28 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#0f7b53"/><link rel="icon" type="image/png" href="/logo.png"/><title>KadroTamam</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#0f7b53"/>
+  <link rel="icon" type="image/png" href="/logo.png"/>
+  <title>Halı Saha Maçı, Oyuncu Bulma ve Rezervasyon | KadroGol</title>
+  <meta name="description" content="Yakınında halı saha maçı bul, takımındaki eksik mevkiler için oyuncu ara veya uygun saat için saha rezervasyonu talebi gönder."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:locale" content="tr_TR"/>
+  <meta property="og:site_name" content="KadroGol"/>
+  <meta property="og:title" content="KadroGol ile halı saha maçı ve oyuncu bul"/>
+  <meta property="og:description" content="Yakınındaki maçlara katıl, takımını tamamla ve halı saha rezervasyonlarını takip et."/>
+  <!-- site-metadata -->
+  <meta name="robots" content="max-image-preview:large"/>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    if (location.pathname !== '/') {
+      document.querySelector('meta[name="robots"]').content = 'noindex';
+      document.getElementById('root').replaceChildren();
+    }
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

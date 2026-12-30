@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import './public.css';
 
 export function Brand() {
-  return <Link className="kt-brand" to="/"><img src="/logo.png" alt="" /><span>Kadro<b>Tamam</b></span></Link>;
+  return <Link className="kg-brand" to="/"><img src="/logo.png" alt="" /><span>Kadro<b>Gol</b></span></Link>;
 }
 
 const features = [
-  ['search', 'Maç Bul', 'Konumuna, müsait olduğun güne ve mevkine göre maç ara.'],
+  ['search', 'Halı Saha Maçı Bul', 'Konumuna, müsait olduğun güne ve mevkine göre maç ara.'],
   ['calendar-plus', 'Maç Oluştur', 'Sahayı ve saati seç, kişi başı ücreti belirle.'],
-  ['users', 'Kadro Tamamla', 'Eksik mevkiler için ilan ver, takımına uygun oyuncuları davet et.'],
+  ['users', 'Takımına Oyuncu Bul', 'Eksik mevkiler için ilan ver, takımına uygun oyuncuları davet et.'],
   ['map-marker', 'Saha Rezervasyonu', 'Halı sahaları incele, uygun saat için rezervasyon talebi gönder.'],
   ['building', 'İşletme Yönetimi', 'Saha bilgilerini güncelle, rezervasyonları ve gelirleri takip et.'],
 ];
@@ -23,7 +23,7 @@ const links = [['anasayfa','Ana Sayfa'],['ozellikler','Özellikler'],['nasil','N
 
 export function Landing({ home }: { home: string | null }) {
   const [open, setOpen] = useState(false);
-  return <div className="kt" id="anasayfa">
+  return <div className="kg" id="anasayfa">
     <header><div className="wrap">
       <Brand />
       <nav className={open ? 'expanded' : ''} aria-label="Site menüsü">
@@ -38,7 +38,7 @@ export function Landing({ home }: { home: string | null }) {
       <section className="hero"><div className="wrap">
         <div className="eyebrow">Halı saha platformu</div>
         <h1>Eksik oyuncu<br/>kalmasın, <em>maçın<br/>yarıda kalmasın!</em></h1>
-        <p>Yakınındaki maçları keşfet, takımına oyuncu bul ve halı sahanı ayırt. Hepsi KadroTamam’da.</p>
+        <p>Yakınındaki maçları keşfet, takımına oyuncu bul ve halı sahanı ayırt. Hepsi KadroGol’de.</p>
         <div className="actions">
           <Link className="cta" to={home ?? '/kayit'}>{home ? 'Panelimi Aç' : 'Hemen Başla'} <i className="pi pi-arrow-right" /></Link>
           <a className="outline" href="#nasil"><i className="pi pi-play-circle" /> Nasıl Çalışır?</a>
@@ -58,12 +58,12 @@ export function Landing({ home }: { home: string | null }) {
       </div></section>
       <section id="hakkimizda" className="wrap split">
         <div><div className="eyebrow">Hakkımızda</div><h2>Bir kişi eksik diye<br/>maç iptal olmasın.</h2>
-          <p>KadroTamam, maç arayan oyuncuları, kadrosunu tamamlamak isteyen takımları ve halı saha işletmelerini bir araya getirir.</p>
+          <p>KadroGol, maç arayan oyuncuları, kadrosunu tamamlamak isteyen takımları ve halı saha işletmelerini bir araya getirir.</p>
           {!home && <Link to="/kayit?tur=isletme">İşletme hesabı aç <i className="pi pi-arrow-right" /></Link>}
         </div>
         <div><h2>Sıkça sorulan sorular</h2>{questions.map(([q,a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </section>
     </main>
-    <footer><div className="wrap"><Brand/><a href="mailto:iletisim@kadrotamam.com"><i className="pi pi-envelope" /> İletişim · iletisim@kadrotamam.com</a><a href="#anasayfa">Başa dön ↑</a></div></footer>
+    <footer><div className="wrap"><Brand/><a href="mailto:iletisim@kadrogol.com"><i className="pi pi-envelope" /> İletişim · iletisim@kadrogol.com</a><a href="#anasayfa">Başa dön ↑</a></div></footer>
   </div>;
 }

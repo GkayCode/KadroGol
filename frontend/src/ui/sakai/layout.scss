@@ -1,0 +1,72 @@
+// PrimeTek Sakai React cef0db5, adapted to Vite. MIT, see frontend/SAKAI-LICENSE.md.
+@use './_variables';
+@use "./_mixins";
+@use "./_main";
+@use "./_topbar";
+@use "./_menu";
+@use "./_config";
+@use "./_content";
+@use "./_footer";
+@use "./_responsive";
+@use "./_utils";
+@use "./_typography";
+.layout-wrapper {
+  background: var(--surface-ground);
+  .page { padding: 0 0 2rem; min-width: 0; }
+  .layout-topbar-button, .layout-mask { background-color: transparent; border: 0; padding: 0; }
+  .layout-topbar-logo { text-decoration: none; font-weight: 800; letter-spacing: -.04em; }
+  .layout-menu a { text-decoration: none; }
+  .layout-menu .active-route { color: #116544; background: #e1f5e9; }
+  .layout-menu .layout-menuitem-icon { width: 1.35rem; }
+  .layout-topbar-menu { align-items: center; }
+  .layout-sidebar { overscroll-behavior: contain; }
+  .layout-main, .layout-main-container { min-width: 0; }
+  .layout-config-button { width: 2.4rem; height: 2.7rem; line-height: 2.7rem; }
+  .layout-config-button i { font-size: 1.3rem; }
+  .layout-footer img { height: 1.6rem; margin-right: .5rem; }
+}
+.layout-config-sidebar .config-field { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin:1.5rem 0; }
+@media(max-width:991px) {
+ .layout-wrapper .layout-topbar {padding:0 .75rem}
+ .layout-wrapper .layout-topbar-logo {font-size:1.2rem}
+ .layout-wrapper .layout-main-container {padding:6rem 1rem 1rem}
+ .layout-wrapper .layout-sidebar {max-width:86vw}
+ .layout-wrapper .layout-mask {background:rgba(12,30,26,.5)}
+ .layout-wrapper .layout-config-button {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+ .layout-wrapper .layout-sidebar,.layout-wrapper .layout-main-container {transition:none}
+}
+
+.layout-main .p-card,
+.layout-main .p-card-content,
+.layout-main .p-card-body {
+  min-width: 0;
+}
+.layout-main .p-datatable-wrapper {
+  overflow: auto;
+}
+.layout-main .fc .fc-timegrid-slot {
+  background: #edf0f3;
+  height: 2.75rem;
+}
+.layout-main .fc .fc-timegrid-event {
+  background: #087751;
+  border-color: #075e40;
+}
+.layout-main .fc-toolbar {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.layout-main .fc .fc-toolbar-title {
+  font-size: 1.1rem;
+}
+.layout-main .fc .fc-button {
+  font-size: 0.85rem;
+}
+.layout-main .p-rating {
+  margin: 0.65rem 0;
+}
+.layout-main .p-rating .p-rating-item-active .p-rating-icon {
+  color: #b87900;
+}

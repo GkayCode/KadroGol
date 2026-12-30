@@ -68,6 +68,10 @@ export function Account({ signup = false }: { signup?: boolean }) {
   const [manager, setManager] = useState(params.get('tur') === 'isletme');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [passwordChanged] = useState(() => !signup && sessionStorage.getItem('kadrogol.passwordChanged') === '1');
+  useEffect(() => {
+    if (passwordChanged) sessionStorage.removeItem('kadrogol.passwordChanged');
+  }, [passwordChanged]);
   const title = signup ? 'Kayıt Ol' : 'Giriş Yap';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -91,9 +95,10 @@ export function Account({ signup = false }: { signup?: boolean }) {
     finally { setBusy(false); }
   }
 
-  return <main className="kt account">
+  return <main className="kg account">
     <div className="photo" />
     <div className="sheet"><Brand/><h1>{title}</h1>
+      {passwordChanged && <p role="status">Şifren değiştirildi. Yeni şifrenle giriş yapabilirsin.</p>}
       {!signup && location.state?.registered && <p role="status">Kayıt başarılı. Şimdi giriş yapabilirsin.</p>}
       <form onSubmit={submit}>
         {signup && <>

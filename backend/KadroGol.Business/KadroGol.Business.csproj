@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="../KadroGol.DataAccess/KadroGol.DataAccess.csproj" /></ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data\turkiye-locations-2025.json" LogicalName="KadroGol.Api.Data.turkiye-locations-2025.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="16.3.0" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="8.0.22" />
+  </ItemGroup>
+</Project>

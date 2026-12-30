@@ -1,17 +1,36 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { Account } from './Account';
 import { Landing } from './Public';
 import { roleLinks } from './roleLinks';
 
 const Shell = lazy(() => import('./Shell'));
+const landingTitle = document.title;
+const landingTags = document.head.querySelectorAll('link[rel="canonical"], meta[name="description"], meta[property^="og:"], script[type="application/ld+json"]');
+
+function usePageMetadata() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const landing = pathname === '/';
+    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (robots) robots.content = landing ? 'max-image-preview:large' : 'noindex';
+    document.title = landing ? landingTitle
+      : pathname === '/giris' ? 'Giriş Yap | KadroGol'
+      : pathname === '/kayit' ? 'Kayıt Ol | KadroGol' : 'Panel | KadroGol';
+    landingTags.forEach(tag => {
+      if (!landing) tag.remove();
+      else if (!tag.isConnected) document.head.append(tag);
+    });
+  }, [pathname]);
+}
 
 export function App() {
+  usePageMetadata();
   const { user, restoring, restoreError, logout } = useAuth();
   const home = user ? roleLinks[user.role][0][1] : null;
   if (restoring) return <p role="status">Oturum kontrol ediliyor…</p>;
-  if (restoreError) return <main className="kt recovery"><p role="alert">{restoreError}</p>
+  if (restoreError) return <main className="kg recovery"><p role="alert">{restoreError}</p>
     <button onClick={() => window.location.reload()}>Tekrar dene</button>
     <button onClick={logout}>Çıkış yap</button></main>;
   return <Routes>

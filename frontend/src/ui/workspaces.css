@@ -354,3 +354,13 @@
   .location-notice { align-items: flex-start; flex-wrap: wrap; }
   .location-notice a { margin-left: 28px; }
 }
+
+.pitch-preview.p-image {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  overflow: hidden;
+  border-radius: .8rem;
+}
+.pitch-preview.pitch-thumb { max-width: 14rem; margin-bottom: .65rem; }
+.pitch-preview > img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.22" /><ProjectReference Include="../KadroGol.Core/KadroGol.Core.csproj" /></ItemGroup>
+</Project>

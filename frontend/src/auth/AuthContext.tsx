@@ -10,14 +10,14 @@ interface AuthContextValue {
   logout: () => void;
 }
 const AuthContext = createContext<AuthContextValue | null>(null);
-const tokenKey = 'kadrotamam.token';
-const expiryKey = 'kadrotamam.expiresAt';
+const tokenKey = 'kadrogol.token';
+const expiryKey = 'kadrogol.expiresAt';
 
 function clearSession() {
   for (const storage of [localStorage, sessionStorage]) {
     storage.removeItem(tokenKey);
     storage.removeItem(expiryKey);
-    storage.removeItem('kadrotamam.user');
+    storage.removeItem('kadrogol.user');
   }
 }
 
@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event.key === tokenKey && !sessionStorage.getItem(tokenKey)) window.location.reload();
     }
     window.addEventListener('storage', sync);
-    window.addEventListener('kadrotamam:unauthorized', logout);
+    window.addEventListener('kadrogol:unauthorized', logout);
     if (token) dataService.me().then(account => {
       if (active && token === storedToken()) setUser(account);
     }).catch((error: unknown) => {
@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
       window.removeEventListener('storage', sync);
-      window.removeEventListener('kadrotamam:unauthorized', logout);
+      window.removeEventListener('kadrogol:unauthorized', logout);
     };
   }, [logout]);
 
